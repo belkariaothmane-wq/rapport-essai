@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <title>Rapport d'Essai — Injection Plastique</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/tabler-icons.min.css">
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d26;
+      --surface2: #232635;
+      --border: #2e3247;
+      --accent: #4f8ef7;
+      --accent2: #3dd68c;
+      --danger: #f04e4e;
+      --warn: #f59e0b;
+      --text: #e8eaf6;
+      --text2: #9099b7;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .header-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .header-sub {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 2px;
+    }
+    .btn-new {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-height: 44px;
+    }
+    .btn-new:active { opacity: 0.85; }
+
+    /* ─── LAYOUT ─── */
+    .main { padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+    }
+    .card-header i { font-size: 18px; }
+    .card-body { padding: 16px; }
+
+    /* ─── FORM ─── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .form-grid .full { grid-column: 1 / -1; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .field label .req { color: var(--accent); margin-left: 2px; }
+    .field input,
+    .field select,
+    .field textarea {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 15px;
+      padding: 12px 14px;
+      width: 100%;
+      min-height: 48px;
+      appearance: none;
+      -webkit-appearance: none;
+      transition: border-color 0.15s;
+    }
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .field input.error,
+    .field select.error { border-color: var(--danger); }
+    .field textarea { min-height: 110px; resize: vertical; }
+    .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath fill='%239099b7' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 36px; }
+    .field select option { background: var(--surface2); }
+
+    .section-sep {
+      grid-column: 1 / -1;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 6px 0 2px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+
+    /* ─── AUDIO ─── */
+    .record-btn {
+      width: 100%;
+      min-height: 64px;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.2s;
+      background: var(--accent);
+      color: #fff;
+    }
+    .record-btn.recording { background: var(--danger); }
+    .record-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .record-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      font-size: 14px;
+      color: var(--text2);
+    }
+    .dot-blink {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: blink 1s infinite;
+      flex-shrink: 0;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .audio-list { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+    .audio-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .audio-info { flex: 1; min-width: 0; }
+    .audio-label { font-size: 13px; font-weight: 600; }
+    .audio-meta { font-size: 11px; color: var(--text2); margin-top: 2px; }
+    .audio-player { width: 100%; margin-top: 8px; height: 36px; }
+    .audio-item-inner { flex: 1; min-width: 0; }
+    .btn-del {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 16px;
+      min-width: 40px;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-del:active { opacity: 0.7; }
+
+    /* ─── PHOTOS ─── */
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .photo-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .photo-card img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+    .photo-card-body { padding: 10px; }
+    .photo-meta { font-size: 11px; color: var(--text2); margin-bottom: 6px; }
+    .photo-legend {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 10px;
+      width: 100%;
+      resize: none;
+      min-height: 56px;
+    }
+    .photo-legend:focus { outline: none; border-color: var(--accent); }
+    .photo-card-actions { display: flex; justify-content: flex-end; padding: 8px 10px 10px; }
+
+    .btn-photo {
+      width: 100%;
+      min-height: 54px;
+      background: var(--surface2);
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text2);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn-photo:active { opacity: 0.7; }
+    #photoInput { display: none; }
+
+    /* ─── SEND BUTTON ─── */
+    .btn-send {
+      width: 100%;
+      min-height: 64px;
+      background: var(--accent2);
+      color: #0f1117;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: opacity 0.2s;
+    }
+    .btn-send:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-send:active { opacity: 0.85; }
+
+    /* ─── STATUS MESSAGES ─── */
+    .status-msg {
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      display: none;
+    }
+    .status-msg.show { display: flex; }
+    .status-msg.success { background: #1a3326; border: 1px solid var(--accent2); color: var(--accent2); }
+    .status-msg.error { background: #2d1414; border: 1px solid var(--danger); color: var(--danger); }
+    .status-msg.loading { background: var(--surface2); border: 1px solid var(--border); color: var(--text2); }
+
+    /* ─── SPINNER ─── */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2.5px solid rgba(255,255,255,0.2);
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ─── MODAL CONFIRM ─── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      width: 100%;
+      max-width: 360px;
+    }
+    .modal h3 { font-size: 17px; margin-bottom: 10px; }
+    .modal p { color: var(--text2); font-size: 14px; line-height: 1.5; margin-bottom: 20px; }
+    .modal-actions { display: flex; gap: 10px; }
+    .modal-actions button {
+      flex: 1; min-height: 50px;
+      border: none; border-radius: 8px;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-confirm { background: var(--danger); color: #fff; }
+    .btn-cancel { background: var(--surface2); color: var(--text); border: 1px solid var(--border) !important; }
+
+    /* ─── EMPTY STATES ─── */
+    .empty { text-align: center; padding: 20px; color: var(--text2); font-size: 13px; }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 360px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .full { grid-column: 1; }
+      .photo-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+  CONFIGURATION — à modifier ici uniquement
+═════════════════════════════════════════════════════ -->
+<script>
+  const WEBHOOK_URL = "https://othmanebelkaria.app.n8n.cloud/webhook/rapport-essai-injection";
+</script>
+
+<!-- HEADER -->
+<header class="header">
+  <div>
+    <div class="header-title">Rapport d'Essai</div>
+    <div class="header-sub">Injection Plastique</div>
+  </div>
+  <button class="btn-new" onclick="confirmNewEssai()">
+    <i class="ti ti-refresh"></i> Nouvel essai
+  </button>
+</header>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ─── INFOS ESSAI ─── -->
+  <div class="card">
+    <div class="card-header">
+      <i class="ti ti-clipboard-list"></i> Informations essai
+    </div>
+    <div class="card-body">
+      <div class="form-grid">
+        <!-- Champs obligatoires -->
+        <div class="field">
+          <label>Référence produit <span class="req">*</span></label>
+          <input type="text" id="reference" placeholder="REF-001" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>N° de presse <span class="req">*</span></label>
+          <input type="text" id="presse" placeholder="P12" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Matière <span class="req">*</span></label>
+          <input type="text" id="matiere" placeholder="PP GF30" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Opérateur <span class="req">*</span></label>
+          <input type="text" id="operateur" placeholder="Nom Prénom" autocomplete="off">
+        </div>
+
+        <!-- Séparateur champs facultatifs -->
+        <div class="section-sep">Champs facultatifs</div>
+
+        <div class="field">
+          <label>N° outil / moule</label>
+          <input type="text" id="outil" placeholder="OUT-042" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Nb empreintes</label>
+          <input type="number" id="nombre_empreintes" placeholder="1" min="1" max="64">
+        </div>
+        <div class="field full">
+          <label>Type d'essai</label>
+          <select id="type_essai">
+            <option value="">— Sélectionner —</option>
+            <option value="T0">T0 — Premier essai outil</option>
+            <option value="T1">T1 — Après premières corrections</option>
+            <option value="T2">T2 — Essai suivant</option>
+            <option value="validation_process">Validation process</option>
+            <option value="modification_outil">Modification outil</option>
+            <option value="essai_matiere">Essai matière</option>
+            <option value="essai_couleur">Essai couleur</option>
+            <option value="autre">Autre</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Couleur</label>
+          <input type="text" id="couleur" placeholder="Noir RAL 9005" autocomplete="off">
+        </div>
+        <div class="field">
+          <label>Poste / équipe</label>
+          <input type="text" id="poste_equipe" placeholder="Matin / Équipe A" autocomplete="off">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── DICTÉE VOCALE ─── -->
+  <div class="card">
+    <div class="card-header">
+      <i class="ti ti-microphone"></i> Dictée vocale
+    </div>
+    <div class="card-body">
+
+      <div id="audioError" class="status-msg error" style="margin-bottom:12px;">
+        <i class="ti ti-alert-circle"></i>
+        <span id="audioErrorMsg">Le microphone n'est pas disponible.</span>
+      </div>
+
+      <div id="recordStatus" class="record-status" style="display:none;">
+        <div class="dot-blink"></div>
+        <span>Enregistrement en cours — <span id="chrono">0:00</span></span>
+      </div>
+
+      <button class="record-btn" id="recordBtn" onclick="toggleRecord()">
+        <i class="ti ti-microphone" id="recordIcon"></i>
+        <span id="recordLabel">Commencer l'enregistrement</span>
+      </button>
+
+      <div class="audio-list" id="audioList">
+        <div class="empty" id="audioEmpty">Aucun enregistrement. Appuyez sur le bouton pour commencer.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── NOTES MANUELLES ─── -->
+  <div class="card">
+    <div class="card-header">
+      <i class="ti ti-notes"></i> Notes manuelles
+    </div>
+    <div class="card-body">
+      <div class="field">
+        <textarea id="notesManuelles"
+          placeholder="Ajoutez ici vos observations complémentaires : défauts, réglages modifiés, actions outillage, décisions qualité..."
+          style="min-height:140px;"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── PHOTOS ─── -->
+  <div class="card">
+    <div class="card-header">
+      <i class="ti ti-camera"></i> Photos
+    </div>
+    <div class="card-body">
+      <input type="file" id="photoInput" accept="image/*" capture="environment" onchange="handlePhoto(event)">
+      <label for="photoInput" class="btn-photo">
+        <i class="ti ti-camera-plus" style="font-size:22px;"></i>
+        Prendre une photo
+      </label>
+      <div class="photo-grid" id="photoGrid"></div>
+      <div class="empty" id="photoEmpty" style="margin-top:12px;">Aucune photo.</div>
+    </div>
+  </div>
+
+  <!-- ─── ENVOI ─── -->
+  <div id="statusMsg" class="status-msg"></div>
+
+  <button class="btn-send" id="sendBtn" onclick="envoyerRapport()">
+    <i class="ti ti-send" style="font-size:22px;"></i>
+    Envoyer au webhook n8n
+  </button>
+
+</main>
+
+<!-- ─── MODAL CONFIRMATION ─── -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3>Nouvel essai ?</h3>
+    <p>Tous les champs, enregistrements audio et photos seront supprimés. Cette action est irréversible.</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-confirm" onclick="resetAll()">Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// ÉTAT APPLICATION
+// ═══════════════════════════════════════════════
+let audioRecorder = null;
+let audioChunks = [];
+let audioRecordings = []; // [{id, heure, duree, blob, format}]
+let photos = [];           // [{id, heure, legende, base64, format}]
+let isRecording = false;
+let recordStart = null;
+let chronoInterval = null;
+let audioIdCounter = 0;
+let photoIdCounter = 0;
+
+// ═══════════════════════════════════════════════
+// AUDIO — ENREGISTREMENT
+// ═══════════════════════════════════════════════
+async function toggleRecord() {
+  if (isRecording) {
+    stopRecord();
+  } else {
+    await startRecord();
+  }
+}
+
+async function startRecord() {
+  // Vérification support MediaRecorder
+  if (!window.MediaRecorder) {
+    showAudioError("Votre navigateur ne supporte pas l'enregistrement audio.");
+    return;
+  }
+
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (err) {
+    showAudioError("Accès au microphone refusé. Vérifiez les permissions du navigateur.");
+    return;
+  }
+
+  // Choisir le meilleur format disponible
+  const formats = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg', 'audio/mp4'];
+  let mimeType = '';
+  for (const f of formats) {
+    if (MediaRecorder.isTypeSupported(f)) { mimeType = f; break; }
+  }
+
+  try {
+    audioRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
+  } catch {
+    audioRecorder = new MediaRecorder(stream);
+  }
+
+  audioChunks = [];
+  audioRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+  audioRecorder.onstop = () => finalizeRecording(audioRecorder.mimeType || 'audio/webm');
+
+  audioRecorder.start(1000);
+  isRecording = true;
+  recordStart = Date.now();
+
+  // UI
+  document.getElementById('recordBtn').classList.add('recording');
+  document.getElementById('recordIcon').className = 'ti ti-square';
+  document.getElementById('recordLabel').textContent = 'Arrêter l\'enregistrement';
+  document.getElementById('recordStatus').style.display = 'flex';
+
+  chronoInterval = setInterval(() => {
+    const s = Math.floor((Date.now() - recordStart) / 1000);
+    const mm = Math.floor(s / 60);
+    const ss = String(s % 60).padStart(2, '0');
+    document.getElementById('chrono').textContent = `${mm}:${ss}`;
+  }, 500);
+}
+
+function stopRecord() {
+  if (audioRecorder && isRecording) {
+    audioRecorder.stop();
+    audioRecorder.stream.getTracks().forEach(t => t.stop());
+    isRecording = false;
+    clearInterval(chronoInterval);
+
+    document.getElementById('recordBtn').classList.remove('recording');
+    document.getElementById('recordIcon').className = 'ti ti-microphone';
+    document.getElementById('recordLabel').textContent = 'Commencer l\'enregistrement';
+    document.getElementById('recordStatus').style.display = 'none';
+  }
+}
+
+function finalizeRecording(format) {
+  const duree = Math.floor((Date.now() - recordStart) / 1000);
+  const blob = new Blob(audioChunks, { type: format });
+  const now = new Date();
+  const heure = now.toTimeString().slice(0, 5);
+
+  audioIdCounter++;
+  audioRecordings.push({ id: audioIdCounter, heure, duree, blob, format });
+  renderAudioList();
+}
+
+function renderAudioList() {
+  const list = document.getElementById('audioList');
+  const empty = document.getElementById('audioEmpty');
+  empty.style.display = audioRecordings.length === 0 ? 'block' : 'none';
+
+  // Supprimer les items existants (pas le div empty)
+  Array.from(list.querySelectorAll('.audio-item')).forEach(el => el.remove());
+
+  audioRecordings.forEach(rec => {
+    const mm = Math.floor(rec.duree / 60);
+    const ss = String(rec.duree % 60).padStart(2, '0');
+    const blobUrl = URL.createObjectURL(rec.blob);
+
+    const item = document.createElement('div');
+    item.className = 'audio-item';
+    item.id = `audio-item-${rec.id}`;
+    item.innerHTML = `
+      <div class="audio-item-inner">
+        <div class="audio-label">Enregistrement #${rec.id}</div>
+        <div class="audio-meta">${rec.heure} — ${mm}:${ss}</div>
+        <audio class="audio-player" controls src="${blobUrl}"></audio>
+      </div>
+      <button class="btn-del" onclick="deleteAudio(${rec.id})" title="Supprimer">
+        <i class="ti ti-trash"></i>
+      </button>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function deleteAudio(id) {
+  audioRecordings = audioRecordings.filter(r => r.id !== id);
+  renderAudioList();
+}
+
+function showAudioError(msg) {
+  const el = document.getElementById('audioError');
+  document.getElementById('audioErrorMsg').textContent = msg;
+  el.classList.add('show');
+  document.getElementById('recordBtn').disabled = true;
+}
+
+// ═══════════════════════════════════════════════
+// PHOTOS
+// ═══════════════════════════════════════════════
+async function handlePhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  try {
+    const MAX = 1200;
+    let base64;
+
+    if (typeof createImageBitmap !== 'undefined') {
+      const bitmap = await createImageBitmap(file);
+      let w = bitmap.width, h = bitmap.height;
+      if (w > MAX || h > MAX) {
+        if (w > h) { h = Math.round(h * MAX / w); w = MAX; }
+        else { w = Math.round(w * MAX / h); h = MAX; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+      bitmap.close();
+      base64 = canvas.toDataURL('image/jpeg', 0.75).split(',')[1];
+    } else {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = e => resolve(e.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+      base64 = dataUrl.split(',')[1];
+    }
+
+    const now = new Date();
+    photoIdCounter++;
+    photos.push({ id: photoIdCounter, heure: now.toTimeString().slice(0,5), legende: '', base64, format: 'image/jpeg' });
+    renderPhotos();
+  } catch (err) {
+    showStatus('error', 'Erreur photo : ' + err.message);
+  } finally {
+    event.target.value = '';
+  }
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photoGrid');
+  const empty = document.getElementById('photoEmpty');
+  grid.innerHTML = '';
+  empty.style.display = photos.length === 0 ? 'block' : 'none';
+
+  photos.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'photo-card';
+    card.id = `photo-card-${p.id}`;
+    card.innerHTML = `
+      <img src="data:image/jpeg;base64,${p.base64}" alt="Photo ${p.id}" loading="lazy">
+      <div class="photo-card-body">
+        <div class="photo-meta">Photo #${p.id} — ${p.heure}</div>
+        <textarea class="photo-legend" placeholder="Légende…" rows="2"
+          onchange="updateLegend(${p.id}, this.value)">${p.legende}</textarea>
+      </div>
+      <div class="photo-card-actions">
+        <button class="btn-del" onclick="deletePhoto(${p.id})">
+          <i class="ti ti-trash"></i> Supprimer
+        </button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function updateLegend(id, val) {
+  const p = photos.find(x => x.id === id);
+  if (p) p.legende = val;
+}
+
+function deletePhoto(id) {
+  photos = photos.filter(p => p.id !== id);
+  renderPhotos();
+}
+
+// ═══════════════════════════════════════════════
+// ENVOI WEBHOOK
+// ═══════════════════════════════════════════════
+async function envoyerRapport() {
+  // Validation champs obligatoires
+  const fields = ['reference', 'presse', 'matiere', 'operateur'];
+  let valid = true;
+  fields.forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('error');
+    if (!el.value.trim()) { el.classList.add('error'); valid = false; }
+  });
+  if (!valid) {
+    showStatus('error', 'Remplissez les 4 champs obligatoires (référence, presse, matière, opérateur).');
+    return;
+  }
+
+  if (WEBHOOK_URL === "https://TON-WEBHOOK-N8N") {
+    showStatus('error', 'Configurez WEBHOOK_URL en haut du fichier HTML avant d\'envoyer.');
+    return;
+  }
+
+  const sendBtn = document.getElementById('sendBtn');
+  sendBtn.disabled = true;
+  showStatus('loading', 'Envoi en cours…');
+
+  // Construire le JSON
+  const now = new Date();
+  const payload = {
+    essai: {
+      reference:         document.getElementById('reference').value.trim(),
+      presse:            document.getElementById('presse').value.trim(),
+      matiere:           document.getElementById('matiere').value.trim(),
+      operateur:         document.getElementById('operateur').value.trim(),
+      outil:             document.getElementById('outil').value.trim() || '',
+      type_essai:        document.getElementById('type_essai').value || '',
+      nombre_empreintes: document.getElementById('nombre_empreintes').value.trim() || '',
+      couleur:           document.getElementById('couleur').value.trim() || '',
+      poste_equipe:      document.getElementById('poste_equipe').value.trim() || '',
+      date:              now.toISOString().slice(0, 10),
+      heure:             now.toTimeString().slice(0, 5)
+    },
+    notes_manuelles: document.getElementById('notesManuelles').value.trim(),
+    enregistrements: [],
+    photos: []
+  };
+
+  // Convertir les blobs audio en base64
+  for (const rec of audioRecordings) {
+    const b64 = await blobToBase64(rec.blob);
+    payload.enregistrements.push({
+      id:            rec.id,
+      heure:         rec.heure,
+      duree_secondes: rec.duree,
+      audio_base64:  b64,
+      format:        rec.format
+    });
+  }
+
+  // Photos (déjà en base64)
+  photos.forEach(p => {
+    payload.photos.push({
+      id:           p.id,
+      heure:        p.heure,
+      legende:      p.legende,
+      image_base64: p.base64,
+      format:       p.format
+    });
+  });
+
+  // Envoi
+  try {
+    const resp = await fetch(WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (resp.ok) {
+      let data = {};
+      try { data = await resp.json(); } catch {}
+      showStatus('success', data.message || 'Rapport envoyé avec succès !');
+    } else {
+      showStatus('error', `Erreur serveur : ${resp.status} ${resp.statusText}`);
+    }
+  } catch (err) {
+    showStatus('error', `Erreur réseau : ${err.message}. Vérifiez l'URL du webhook et votre connexion.`);
+  } finally {
+    sendBtn.disabled = false;
+  }
+}
+
+// ═══════════════════════════════════════════════
+// RESET / NOUVEAU ESSAI
+// ═══════════════════════════════════════════════
+function confirmNewEssai() {
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+function resetAll() {
+  closeModal();
+
+  // Arrêter l'enregistrement si en cours
+  if (isRecording) stopRecord();
+
+  // Reset champs
+  ['reference','presse','matiere','operateur','outil','type_essai','nombre_empreintes','couleur','poste_equipe'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.value = ''; el.classList.remove('error'); }
+  });
+  document.getElementById('notesManuelles').value = '';
+
+  // Reset audio
+  audioRecordings = [];
+  audioIdCounter = 0;
+  renderAudioList();
+
+  // Reset photos
+  photos = [];
+  photoIdCounter = 0;
+  renderPhotos();
+
+  // Reset statut
+  const msg = document.getElementById('statusMsg');
+  msg.className = 'status-msg';
+  msg.innerHTML = '';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ═══════════════════════════════════════════════
+// UTILITAIRES
+// ═══════════════════════════════════════════════
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => resolve(reader.result.split(',')[1]);
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
+
+function showStatus(type, msg) {
+  const el = document.getElementById('statusMsg');
+  el.className = `status-msg show ${type}`;
+  const icons = { success: 'ti-circle-check', error: 'ti-alert-triangle', loading: '' };
+  const spinner = type === 'loading' ? '<div class="spinner"></div>' : `<i class="ti ${icons[type]}"></i>`;
+  el.innerHTML = `${spinner} <span>${msg}</span>`;
+  if (type !== 'loading') el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Fermer modal au clic extérieur
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
